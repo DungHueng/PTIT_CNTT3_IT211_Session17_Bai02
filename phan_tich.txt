@@ -1,0 +1,7 @@
+Nguyên nhân chính: JwtAuthenticationFilter gọi tokenProvider.validateToken(jwt, null) — tức truyền null cho tham số UserDetails.
+Theo mẫu JwtTokenProvider, validateToken so sánh username từ token với userDetails.getUsername(). Truyền null khiến so sánh này không thể thực hiện (trả về false hoặc ném ngoại lệ), nên filter không bao giờ tiến tới bước tải UserDetails và thiết lập Authentication.
+Hậu quả: Không có Authentication được đặt vào SecurityContextHolder → Spring Security coi request là chưa xác thực → trả 403 Forbidden hoặc không nhận diện thông tin người dùng.
+Điểm không nhất quán: thứ tự thao tác bị đảo:
+Filter kiểm tra token bằng cách cần UserDetails để so sánh,
+nhưng UserDetails chỉ được tải sau khi validate thành công.
+→ Cần tải UserDetails trước khi gọi validateToken (hoặc thay đổi validateToken để không cần UserDetails).
